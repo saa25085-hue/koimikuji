@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋御籤 — 運命の審判 —</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Noto Serif JP', serif;
+            background: radial-gradient(circle at center, #1a0b0b 0%, #050505 100%);
+            background-color: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+ 大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して大凶、大吉、中吉も出せるように改良して           height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        .shaker {
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: grab;
+            touch-action: none;
+            background: linear-gradient(145deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 3px solid #fde047;
+            box-shadow: 0 0 40px rgba(185, 28, 28, 0.5), inset 0 0 25px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .shaker::before, .shaker::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(253, 224, 71, 0.7);
+        }
+        .shaker::before { top: 12%; }
+        .shaker::after { bottom: 12%; }
+
+        @keyframes shake-hit {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(15deg); }
+            50% { transform: scale(1.1) rotate(-15deg); }
+            75% { transform: scale(1.1) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .shaking { animation: shake-hit 0.4s ease-out; }
+
+        .fade-in { animation: fadeIn 1.2s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-container { display: none; }
+
+        /* 運勢別の装飾 */
+        .daikichi-glow {
+            color: #ffd700;
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.8), 0 0 5px rgba(255, 255, 255, 0.5);
+            font-size: 4rem;
+            letter-spacing: 1.2rem;
+        }
+        .chukichi-glow {
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+            font-size: 4rem;
+            letter-spacing: 1.2rem;
+        }
+        .shokichi-glow {
+            color: #a7f3d0;
+            text-shadow: 0 0 15px rgba(167, 243, 208, 0.5);
+            font-size: 4rem;
+            letter-spacing: 1.2rem;
+        }
+        .daikyo-glow {
+            color: #ff0000;
+            text-shadow: 0 0 25px rgba(255, 0, 0, 0.8);
+            font-size: 4rem;
+            letter-spacing: 1.2rem;
+        }
+
+        .wave {
+            position: absolute;
+            border: 2px solid rgba(253, 224, 71, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: wave-expand 1s ease-out forwards;
+        }
+        @keyframes wave-expand {
+            from { width: 0; height: 0; opacity: 1; }
+            to { width: 450px; height: 450px; opacity: 0; }
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        .mist {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(20, 10, 10, 0.4) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+    <div class="mist"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="text-center w-full max-w-md px-6 relative z-10">
+        <h1 class="text-3xl mb-4 text-red-600 tracking-[0.4em] font-bold">恋御籤</h1>
+        <p class="text-xs tracking-[0.5em] text-red-900 font-bold mb-12">— 運命の審判 —</p>
+        
+        <div id="shaker-container" class="relative py-12 flex justify-center items-center">
+            <div id="miku-tsutsu" class="shaker w-32 h-56 rounded-xl flex items-center justify-center relative z-10">
+                <span class="text-yellow-300 opacity-95 text-6xl select-none font-bold" style="text-shadow: 2px 2px 6px rgba(0,0,0,0.6);">恋</span>
+                <div class="absolute -inset-6 border-2 border-red-600/20 rounded-full animate-ping"></div>
+                <div class="absolute -inset-2 border border-yellow-500/10 rounded-xl"></div>
+            </div>
+        </div>
+
+        <p id="instruction" class="mt-12 text-sm text-zinc-400 leading-relaxed font-bold">
+            画面をドラッグ、または端末を<br>
+            <span class="text-red-500 text-lg">「一振り」</span>してください
+        </p>
+
+        <div class="mt-8 flex justify-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-red-800 animate-bounce"></div>
+            <div class="w-2 h-2 rounded-full bg-red-800 animate-bounce" style="animation-delay: 0.2s"></div>
+            <div class="w-2 h-2 rounded-full bg-red-800 animate-bounce" style="animation-delay: 0.4s"></div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-container w-full max-w-2xl bg-zinc-950/90 backdrop-blur-md p-8 rounded-2xl border border-zinc-800 shadow-[0_0_60px_rgba(0,0,0,0.8)] overflow-y-auto max-h-[95vh] mx-4 relative z-10">
+        <div id="result-content"></div>
+    </div>
+
+    <script>
+        const tsutsu = document.getElementById('miku-tsutsu');
+        const startScreen = document.getElementById('start-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const resultContent = document.getElementById('result-content');
+        const instruction = document.getElementById('instruction');
+
+        let isDetected = false;
+        let lastX, lastY;
+        let shakeThreshold = 65;
+
+        const results = {
+            daikichi: {
+                label: "大 吉",
+                class: "daikichi-glow",
+                accent: "text-yellow-400",
+                bg: "bg-yellow-950/20",
+                border: "border-yellow-900/50",
+                bar: "bg-yellow-600",
+                slogan: "「夜明けを告げる、黄金の口笛」",
+                analysis: "今のあなたは、宇宙の追い風を一身に受けています。心理学的に見ても「自己肯定感」が極めて健全なレベルに達しており、あなたの放つポジティブなエネルギーが周囲を惹きつける磁石となっています。",
+                paradigm: "【慢心を防ぐ毒出し】幸運に甘え、相手を『手に入れて当然』と見下した瞬間、磁力は反転します。得た愛を自分の功績にせず、宇宙からの『預かりもの』として謙虚に扱いなさい。",
+                encounter: "【出会い】人が集まる明るい場所。特に『新しい知識』が得られる場所。学びの場で幸運が眠っています。",
+                current: "【今の恋】直感に従って、迷わず一歩踏み出しなさい。あなたが『楽しい』と感じる誘い方が最高の一手です。",
+                taboo: "【禁忌】卑屈な態度と、過去の失敗談の蒸し返し。今のあなたに『湿っぽさ』は一切不要です。",
+                action: "朝日を浴びながら冷たい水を飲む。新しいエネルギーを体内に定着させます。",
+                item: "金色のアクセサリー、またはオレンジ色の小物。",
+                blessing: "未来はすでに、あなたの笑顔に呼応して輝き始めています。"
+            },
+            chukichi: {
+                label: "中 吉",
+                class: "chukichi-glow",
+                accent: "text-blue-300",
+                bg: "bg-blue-950/20",
+                border: "border-blue-900/50",
+                bar: "bg-blue-600",
+                slogan: "「雨上がりの虹、静かなる胎動」",
+                analysis: "運気は着実に上向いていますが、まだ過去の執着や不安の残り香が魂の隅に漂っています。かつての自分に戻るのではなく、新しい自分としての関係性を模索し始めた姿勢は正しいものです。",
+                paradigm: "【安定へのシフト】中途半端な妥協をせず、自分の本心を10％だけ多めに表現してみてください。その『小さな勇気』が、中吉を大吉へと変える鍵となります。",
+                encounter: "【出会い】懐かしい場所や、昔の友人を介した再会。過去の縁が形を変えて、新しい希望として戻ってくる暗示。",
+                current: "【今の恋】相手の反応を伺うのをやめ、『自分のペース』を守ること。あなたが安定すれば相手も安心します。",
+                taboo: "【禁忌】無理な背伸びと、SNSでの過度なリア充アピール。等身大のあなたでいることが最も魅力的です。",
+                action: "深呼吸を3回し、足の裏が地面に着いている感覚（グラウンディング）を意識する。",
+                item: "青色のペン、または透明なガラス製品。",
+                blessing: "ゆっくりと、しかし確実に、運命は正しい方向へと流れています。"
+            },
+            shokichi: {
+                label: "小 吉",
+                class: "shokichi-glow",
+                accent: "text-emerald-300",
+                bg: "bg-emerald-950/20",
+                border: "border-emerald-900/50",
+                bar: "bg-emerald-600",
+                slogan: "「そよ風が運ぶ、小さな花の種」",
+                analysis: "凪のような平穏な運気です。ドラマチックな展開はありませんが、これは『土壌を整える時期』であることを示しています。派手なアピールよりも、日常の誠実さが後の大きな信頼へと繋がります。",
+                paradigm: "【継続の美徳】今は結果を急がず、相手の話を丁寧に聴くことに徹してください。何気ない会話の積み重ねが、いずれ強固な絆の土台となります。",
+                encounter: "【出会い】日常の延長線上にあります。いつものカフェ、いつもの通勤路など、見慣れた景色の中に新しい発見があるでしょう。",
+                current: "【今の恋】現状維持が最善です。焦って変化を起こそうとせず、今の穏やかな関係を大切に育んでください。",
+                taboo: "【禁忌】不摂生な生活と、身の回りの乱れ。整った環境が幸運の呼び水となります。",
+                action: "靴を磨く、またはカバンの中身を整理する。足元を固めることで運気が安定します。",
+                item: "木製の雑貨、または緑色のハンカチ。",
+                blessing: "小さな幸せを見落とさない心が、大きな幸運を呼び寄せます。"
+            },
+            daikyo: {
+                label: "大 凶",
+                class: "daikyo-glow",
+                accent: "text-red-400",
+                bg: "bg-red-950/20",
+                border: "border-red-900/50",
+                bar: "bg-red-600",
+                slogan: "「凍てついた鏡に映る、見知らぬ自分」",
+                analysis: "今のあなたは、『恋愛のサンクコストの罠』に陥っています。過去に費やした情熱を惜しむあまり、ボロボロになった自分を放置していませんか？ 執着は愛ではなく損得勘定の変形です。",
+                paradigm: "【再生へのシフト】「相手がいなくても、私は私の世界を完成させる」と決意した瞬間、停滞していたエネルギーは爆発的な引力へと転換されます。",
+                encounter: "【出会い】外に探すのは厳禁。自分の部屋を一流ホテルのように整えること。自分を崇めれば、世界もあなたを崇めます。",
+                current: "【今の恋】「この恋は一度死んだ」と宣告すること。完全に終わらせる勇気を持った者にのみ、新しい形での再生が許されます。",
+                taboo: "【禁忌】SNSでの匂わせや、友人への同情誘い。沈黙を貫き、内なるマグマを溜めなさい。",
+                action: "未体験の異国料理を食べる。脳の回路を強制リセットし、執着を物理的に断ち切ります。",
+                item: "光を反射しない「黒」の万年筆。負の感情を紙に叩きつけなさい。",
+                blessing: "その傷跡はやがて、黄金の輝きを放つ紋章となります。"
+            }
+        };
+
+        function createWave() {
+            const wave = document.createElement('div');
+            wave.className = 'wave';
+            tsutsu.appendChild(wave);
+            setTimeout(() => wave.remove(), 1000);
+        }
+
+        function triggerResult() {
+            if (isDetected) return;
+            isDetected = true;
+
+            tsutsu.classList.add('shaking');
+            createWave();
+            
+            instruction.innerHTML = "<span class='text-yellow-500 font-bold'>運命の審判が下ります...</span>";
+            
+            const rand = Math.random();
+            let destiny;
+            // 確率配分: 大吉15%, 中吉35%, 小吉35%, 大凶15%
+            if (rand < 0.15) destiny = 'daikichi';
+            else if (rand < 0.50) destiny = 'chukichi';
+            else if (rand < 0.85) destiny = 'shokichi';
+            else destiny = 'daikyo';
+            
+            const data = results[destiny];
+
+            resultContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <p class="text-zinc-500 text-xs tracking-widest mb-2 uppercase">Result</p>
+                    <h2 class="${data.class} font-bold mb-4">${data.label}</h2>
+                    <hr class="border-zinc-800 mb-6">
+                    <div class="italic text-lg ${data.accent} mb-8 px-4 border-l-2 ${data.border} py-2 ${data.bg}">
+                        ${data.slogan}
+                    </div>
+                </div>
+                <div class="space-y-10 text-sm md:text-base leading-relaxed">
+                    <section>
+                        <h3 class="${data.accent} font-bold mb-4 flex items-center">
+                            <span class="w-1 h-4 ${data.bar} mr-2"></span>【カウンセラーの真実眼】
+                        </h3>
+                        <p class="text-zinc-300">${data.analysis}</p>
+                        <div class="mt-4 ${data.bg} ${data.border} p-5 rounded-lg border border-dashed">
+                            <p class="text-xs ${data.accent} font-bold mb-1 tracking-tighter uppercase">Message</p>
+                            <p class="text-zinc-400 italic text-xs leading-relaxed">${data.paradigm}</p>
+                        </div>
+                    </section>
+                    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-black/40 p-4 rounded-xl border border-zinc-800">
+                            <h4 class="text-white font-bold mb-2 text-xs opacity-80 uppercase tracking-tighter">Encounter</h4>
+                            <p class="text-zinc-400 text-[11px] leading-normal">${data.encounter}</p>
+                        </div>
+                        <div class="bg-black/40 p-4 rounded-xl border border-zinc-800">
+                            <h4 class="text-white font-bold mb-2 text-xs opacity-80 uppercase tracking-tighter">Current Love</h4>
+                            <p class="text-zinc-400 text-[11px] leading-normal">${data.current}</p>
+                        </div>
+                        <div class="bg-black/40 p-4 rounded-xl border border-zinc-800">
+                            <h4 class="text-white font-bold mb-2 text-xs opacity-80 uppercase tracking-tighter">Taboo</h4>
+                            <p class="text-zinc-400 text-[11px] leading-normal">${data.taboo}</p>
+                        </div>
+                    </section>
+                    <section>
+                        <h3 class="text-zinc-500 font-bold mb-3 text-[10px] tracking-widest border-b border-zinc-800 pb-1 uppercase">Lucky Triggers</h3>
+                        <ul class="space-y-3 text-zinc-400 text-xs">
+                            <li class="flex items-start"><span class="${data.accent} mr-2">◆</span><span><b class="text-zinc-200">Action:</b> ${data.action}</span></li>
+                            <li class="flex items-start"><span class="${data.accent} mr-2">◆</span><span><b class="text-zinc-200">Item:</b> ${data.item}</span></li>
+                        </ul>
+                    </section>
+                    <footer class="text-center pt-8 border-t border-zinc-900">
+                        <p class="${data.accent} italic mb-8 text-sm font-bold tracking-tighter">${data.blessing}</p>
+                        <button onclick="location.reload()" class="px-8 py-3 border border-zinc-800 text-[10px] text-zinc-500 hover:text-white hover:border-white transition-all rounded-full tracking-widest uppercase">Restart Divination</button>
+                    </footer>
+                </div>
+            `;
+
+            setTimeout(() => {
+                startScreen.style.opacity = '0';
+                startScreen.style.transition = 'opacity 0.5s ease-out';
+                setTimeout(() => {
+                    startScreen.style.display = 'none';
+                    resultScreen.style.display = 'block';
+                    resultScreen.classList.add('fade-in');
+                }, 500);
+            }, 800);
+        }
+
+        const onMove = (e) => {
+            if (isDetected) return;
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            if (lastX && lastY) {
+                const speed = Math.abs(clientX - lastX) + Math.abs(clientY - lastY);
+                if (speed > shakeThreshold) triggerResult();
+            }
+            lastX = clientX;
+            lastY = clientY;
+        };
+
+        tsutsu.addEventListener('mousedown', triggerResult);
+        tsutsu.addEventListener('touchstart', (e) => { e.preventDefault(); triggerResult(); });
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+
+    </script>
+</body>
+</html>
